@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a game listing and see your capsule art in storefront previews.">
+  <meta name="theme-color" content="#171a21">
+  <title>Capsule Studio</title>
+  <link rel="icon" href="./assets/small.webp" type="image/webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Capsule<span class="brand-light"> Studio</span></span></div>
+    <div class="top-actions">
+      <span id="save-state" role="status">Opening draft…</span>
+      <button type="button" class="button secondary" id="project-toggle" aria-expanded="false" aria-controls="project-menu">Project <span class="chevron" aria-hidden="true"></span></button>
+      <button type="button" class="button primary" id="export-project"><span class="icon download" aria-hidden="true"></span> Export draft</button>
+      <div class="project-menu" id="project-menu" hidden>
+        <button type="button" id="import-project">Import draft</button>
+        <button type="button" id="new-project">Start a blank draft</button>
+        <button type="button" id="sample-project">Load sample project</button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="editor" id="editor" aria-label="Listing editor">
+      <div class="editor-intro"><div class="editor-heading"><h1>Game listing</h1><a href="#live-preview" class="mobile-link">View preview</a></div><p>Edit your draft and see each change live.</p></div>
+      <nav class="editor-tabs segmented" aria-label="Editor sections">
+        <button type="button" data-editor="listing" aria-pressed="true">Listing</button>
+        <button type="button" data-editor="artwork" aria-pressed="false">Artwork</button>
+        <button type="button" data-editor="media" aria-pressed="false">Media</button>
+      </nav>
+      <form id="listing" class="editor-content">
+        <label>Game title<input name="title" maxlength="120" placeholder="Your game title"></label>
+        <label>Short description<textarea name="short" rows="4" maxlength="300" placeholder="Describe the game in a few sentences."></textarea><span class="field-note counter" id="short-count"></span></label>
+        <div class="field-pair">
+          <label>Developer<input name="developer" maxlength="120" placeholder="Studio name"></label>
+          <label>Publisher<input name="publisher" maxlength="120" placeholder="Publisher name"></label>
+        </div>
+        <label>Tags<input name="tags" maxlength="240" placeholder="Adventure, Co-op, …"><span class="field-note">Separate tags with commas.</span></label>
+        <label>Review summary<select name="reviews">
+          <option selected>No user reviews</option>
+          <option>Not enough reviews</option>
+          <option>Overwhelmingly Positive</option>
+          <option>Very Positive</option>
+          <option>Positive</option>
+          <option>Mostly Positive</option>
+          <option>Mixed</option>
+          <option>Mostly Negative</option>
+          <option>Negative</option>
+          <option>Very Negative</option>
+          <option>Overwhelmingly Negative</option>
+          <option value="">Hide review summary</option>
+        </select></label>
+        <div class="editor-divider"></div>
+        <div id="quick-art"></div>
+        <div class="editor-divider"></div>
+        <label>About the game<textarea name="about" rows="6" placeholder="Tell players what they’ll do in the game."></textarea></label>
+        <div class="field-pair">
+          <label>Release date<input name="release" maxlength="50" placeholder="Coming soon"></label>
+          <label>Price<input name="price" maxlength="40" placeholder="£19.99"></label>
+        </div>
+        <div class="field-pair">
+          <label>Sale price<input name="sale" maxlength="40" placeholder="£14.99"></label>
+          <label>Discount<input name="discount" maxlength="12" placeholder="25%"></label>
+        </div>
+        <label>Listing status<select name="status"><option value="coming">Coming soon</option><option value="released">Available now</option><option value="early">Early access</option></select></label>
+        <label>Platform and features<input name="features" maxlength="260" placeholder="Windows, Single-player"></label>
+        <label>System requirements<textarea name="requirements" rows="4" placeholder="OS, processor, memory, graphics and storage"></textarea></label>
+      </form>
+      <section id="artwork" class="editor-content" hidden>
+        <p class="editor-help">Drop an image onto any slot, then choose Edit crop to frame and resize it.</p>
+        <div id="artwork-slots"></div>
+      </section>
+      <section id="media" class="editor-content" hidden>
+        <p class="editor-help">Add screenshots and trailers, crop still images, and arrange their order.</p>
+        <button type="button" data-pick="gallery" class="dropzone gallery-drop"><span class="icon upload" aria-hidden="true"></span><strong>Add screenshots or trailers</strong><small>Drop files here or click to browse</small></button>
+        <div id="media-list"></div>
+      </section>
+    </aside>
+    <section class="preview-pane" id="live-preview" aria-label="Live preview">
+      <div class="preview-toolbar">
+        <nav class="preview-tabs" aria-label="Preview contexts">
+          <button type="button" data-view="store" aria-pressed="true"><span class="icon layout" aria-hidden="true"></span> Store page</button>
+          <button type="button" data-view="capsules" aria-pressed="false"><span class="icon grid" aria-hidden="true"></span> Capsule sizes</button>
+          <button type="button" data-view="shelf" aria-pressed="false"><span class="icon rows" aria-hidden="true"></span> Store placements</button>
+        </nav>
+        <div class="view-actions">
+          <div class="segmented devices" aria-label="Viewport">
+            <button class="icon-button" type="button" data-device="desktop" aria-pressed="true" title="Desktop preview" aria-label="Desktop preview"><span class="icon desktop" aria-hidden="true"></span></button>
+            <button class="icon-button" type="button" data-device="mobile" aria-pressed="false" title="Mobile preview" aria-label="Mobile preview"><span class="icon mobile" aria-hidden="true"></span></button>
+          </div>
+          <button class="button secondary icon-button" id="focus-preview" type="button" aria-pressed="false" title="Expand preview" aria-label="Expand preview"><span class="icon expand" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="preview-heading">
+          <div><h2 id="view-title">Store page</h2><p id="view-description">See your listing the way players would browse it.</p></div>
+          <span class="live-badge"><i aria-hidden="true"></i> Live preview</span>
+          <a href="#editor" class="button secondary mobile-link edit-link">Edit listing</a>
+        </div>
+        <div id="preview" class="preview" data-device="desktop"></div>
+      </div>
+    </section>
+  </main>
+  <input type="file" id="asset-picker" hidden>
+  <input type="file" id="project-picker" accept=".json,application/json" hidden>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="media-dialog" aria-label="Full-size preview"><div class="dialog-bar"><span id="dialog-label"></span><button type="button" class="button secondary" id="close-dialog">Close</button></div><div id="dialog-body"></div></dialog>
+  <dialog id="crop-dialog" aria-labelledby="crop-title">
+    <form method="dialog" class="crop-editor" novalidate>
+      <header class="crop-header">
+        <div><h2 id="crop-title">Edit crop</h2><p id="crop-source"></p></div>
+        <button type="button" class="button secondary" id="crop-cancel">Cancel</button>
+      </header>
+      <div class="crop-workspace">
+        <div class="crop-preview">
+          <div class="crop-frame" tabindex="0" role="group" aria-label="Image crop positioning" aria-describedby="crop-help"><img alt=""><span aria-hidden="true"></span></div>
+          <p id="crop-help">Drag the image or use the arrow keys to position it.</p>
+        </div>
+        <div class="crop-controls">
+          <div class="segmented crop-modes" aria-label="Image fit">
+            <button type="button" data-fit-mode="fill" aria-pressed="true" title="Cover the frame and crop any overflow">Fill frame</button>
+            <button type="button" data-fit-mode="fit" aria-pressed="false" title="Show the whole image">Fit image</button>
+          </div>
+          <label class="crop-range" for="crop-zoom"><span>Zoom <output id="crop-readout" for="crop-zoom">100%</output></span><input type="range" id="crop-zoom" min="100" max="400" step="1"></label>
+          <div class="crop-position">
+            <label class="crop-range" for="crop-x">Horizontal<input type="range" id="crop-x" min="0" max="100" step="0.1"></label>
+            <label class="crop-range" for="crop-y">Vertical<input type="range" id="crop-y" min="0" max="100" step="0.1"></label>
+          </div>
+          <div class="crop-tools">
+            <button type="button" class="button secondary" id="crop-rotate">Rotate 90°</button>
+            <button type="button" class="button secondary" id="crop-flip" aria-pressed="false">Flip image</button>
+          </div>
+          <label class="crop-check"><input type="checkbox" id="crop-grid" checked> Show crop guides</label>
+          <div class="crop-matte">
+            <label class="crop-check"><input type="checkbox" id="crop-transparent"> Transparent edges</label>
+            <label class="crop-color" for="crop-matte" title="Background color behind the image">Matte <input type="color" id="crop-matte" value="#1b2838"></label>
+          </div>
+          <button type="button" class="text-button crop-reset" id="crop-reset">Reset crop</button>
+        </div>
+      </div>
+      <footer class="crop-footer">
+        <div class="crop-output">
+          <label for="crop-width">PNG width</label>
+          <input type="number" id="crop-width" min="16" max="4096" step="1" required>
+          <output id="crop-output-size" for="crop-width"></output>
+        </div>
+        <div class="crop-footer-actions">
+          <button type="button" class="button secondary" id="crop-export">Download PNG</button>
+          <button type="submit" class="button primary" value="apply">Apply crop</button>
+        </div>
+        <p id="crop-export-status" role="status" hidden></p>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
